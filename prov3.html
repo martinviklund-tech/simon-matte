@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Övningsprov 3 räta linjen</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #5f6670;
+    --line: #e2e0d8;
+    --grid: #ecebe5;
+    --accent: #b8211d;
+    --accent-soft: #fbe8e6;
+    --blue: #1f62d6;
+    --tip: #a66a00;
+    --tip-soft: #fdf3e0;
+    --sol: #2c7a4b;
+    --sol-soft: #e6f4ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17191c; --card: #202328; --text: #e6e6e3; --muted: #a2a8b0; --line: #33373d; --grid: #2a2d33;
+      --accent: #f2766f; --accent-soft: #3d2221; --blue: #6ea2ff; --tip: #e8b25a; --tip-soft: #3a2f1c;
+      --sol: #6fcf97; --sol-soft: #1d3327;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17191c; --card: #202328; --text: #e6e6e3; --muted: #a2a8b0; --line: #33373d; --grid: #2a2d33;
+    --accent: #f2766f; --accent-soft: #3d2221; --blue: #6ea2ff; --tip: #e8b25a; --tip-soft: #3a2f1c;
+    --sol: #6fcf97; --sol-soft: #1d3327;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+  .back { display: inline-block; margin: 0 0 14px; color: var(--accent); text-decoration: none; font-size: 15px; }
+  .back:hover { text-decoration: underline; }
+  header .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: 13px; color: var(--accent); font-weight: 600; }
+  h1 { font-size: 30px; margin: 4px 0 8px; line-height: 1.25; }
+  .intro { color: var(--muted); margin: 0 0 16px; }
+  .formula { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; padding: 14px 18px; margin: 16px 0 20px; }
+  .formula ul { margin: 0; padding-left: 20px; }
+  .formula li { margin: 4px 0; }
+  .illu { display: flex; gap: 14px; align-items: center; background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; margin: 0 0 24px; text-decoration: none; color: var(--text); }
+  .illu b { color: var(--accent); }
+  .illu:hover { outline: 2px solid var(--accent); }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 .15em; font-size: .95em; }
+  .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 .25em; }
+  .frac > span:last-child { padding: 0 .25em; }
+  .task { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 24px; overflow: hidden; }
+  .task-head { display: flex; align-items: baseline; gap: 12px; padding: 16px 20px 0; flex-wrap: wrap; }
+  .task-head h2 { font-size: 20px; margin: 0; }
+  .topic { font-size: 13px; color: var(--muted); }
+  .tabs { display: flex; gap: 6px; padding: 12px 20px 0; border-bottom: 1px solid var(--line); }
+  .tabs button { font: inherit; font-size: 15px; cursor: pointer; padding: 8px 14px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; background: transparent; color: var(--muted); margin-bottom: -1px; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { background: var(--card); border-color: var(--line); color: var(--text); font-weight: 600; }
+  .tabs button[data-tab="tips"][aria-selected="true"] { color: var(--tip); }
+  .tabs button[data-tab="losning"][aria-selected="true"] { color: var(--sol); }
+  .panel { padding: 16px 20px 20px; }
+  .panel[hidden] { display: none; }
+  .panel.tips { background: var(--tip-soft); }
+  .panel.losning { background: var(--sol-soft); }
+  .panel p { margin: 0 0 10px; }
+  .panel ol, .panel ul { margin: 0 0 10px; padding-left: 22px; }
+  .parts { list-style: none; padding-left: 0; }
+  .parts li { margin: 0 0 6px; padding-left: 26px; text-indent: -26px; }
+  .parts li .l { display: inline-block; width: 26px; text-indent: 0; font-weight: 600; }
+  .ans { font-weight: 700; }
+  .sol-part { margin: 0 0 14px; }
+  .sol-part > .l { font-weight: 700; margin-right: 6px; }
+  .note { color: var(--muted); font-size: 15px; }
+  .fig { max-width: 420px; margin: 8px 0 14px; }
+  .fig svg, .nl svg { width: 100%; height: auto; display: block; }
+  .nl { max-width: 420px; margin: 6px 0 10px; }
+  svg text { fill: var(--text); font-family: inherit; }
+  svg .gr { stroke: var(--grid); stroke-width: 1; }
+  svg .ax { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  svg .tk { fill: var(--muted); font-size: 11px; }
+  svg .ln { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  svg .ln2 { stroke: var(--blue); stroke-width: 2.4; fill: none; }
+  svg .pt { fill: var(--accent); }
+  svg .ptl { font-size: 12px; font-weight: 600; }
+  svg .seg { stroke: var(--accent); stroke-width: 4; }
+  svg .open { fill: var(--card); stroke: var(--accent); stroke-width: 2.2; }
+  svg .closed { fill: var(--accent); stroke: var(--accent); stroke-width: 2.2; }
+  table.t { border-collapse: collapse; margin: 6px 0 12px; font-size: 15px; }
+  table.t th, table.t td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
+  table.t th { background: var(--accent-soft); }
+  .check { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .check h2 { font-size: 20px; margin: 0 0 8px; }
+  .check label { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; cursor: pointer; }
+  .check input { margin-top: 6px; width: 17px; height: 17px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 24px; }
+  .toolbar button { font: inherit; font-size: 14px; cursor: pointer; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  .toolbar button:hover { border-color: var(--accent); }
+  @media print {
+    .tabs, .toolbar, .back, .illu { display: none; }
+    .panel[hidden] { display: block; }
+    .task { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="back" href="./">← Alla övningsprov</a>
+  <div class="kicker">Övningsprov 3 · Räta linjen och olikheter · Fotboll</div>
+  <h1>Matematik nivå 1b | Kapitel 3 Funktioner</h1>
+  <p class="intro">Uppgifter som liknar 3.2 Räta linjens ekvation, 3.3 Olikheter och 3.5 Linjära funktioner – på samma nivå som de obligatoriska uppgifterna. Talen i fotbollsuppgifterna är påhittade.
+  Hjälpmedel: miniräknare. Visa hur du tänker. Försök själv först – klicka på <b>Tips</b> om du kör fast och på <b>Lösning</b> när du vill kontrollera.</p>
+</header>
+
+<div class="formula">
+  <ul>
+    <li>Lutning (k-värde) genom (x₁, y₁) och (x₂, y₂):
+      <b>k = <span class="frac"><span>Δy</span><span>Δx</span></span> = <span class="frac"><span>y₂ − y₁</span><span>x₂ − x₁</span></span></b></li>
+    <li>Räta linjens ekvation: <b>y = kx + m</b>, där m är där linjen skär y-axeln.</li>
+    <li>Olikheter löses som ekvationer – men om du <b>multiplicerar eller dividerar med ett negativt tal</b> måste olikhetstecknet vändas.</li>
+  </ul>
+</div>
+
+<a class="illu" href="rata-linjen.html">
+  <span><b>Interaktiv illustration:</b> dra i k och m och se hur linjen y = kx + m ändras, och hur en olikhet löses grafiskt. →</span>
+</a>
+
+<div class="toolbar">
+  <button type="button" data-all="uppgift">Visa alla uppgifter</button>
+  <button type="button" data-all="losning">Visa alla lösningar</button>
+</div>
+
+<!-- ============ 1 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 1</h2><span class="topic">Lutning genom två punkter</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>Tränaren ritar passningar på en taktiktavla med ett koordinatsystem. Varje passning går i en rak linje från en spelare till en annan. Bestäm lutningen för passningen mellan spelarna i punkterna</p>
+    <ul class="parts">
+      <li><span class="l">a)</span>(2, 3) och (5, 12)</li>
+      <li><span class="l">b)</span>(−2, −4) och (3, 6)</li>
+      <li><span class="l">c)</span>(1, 7) och (5, 7)</li>
+      <li><span class="l">d)</span>(−3, 4) och (3, −8)</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ul>
+      <li>Använd k = (y₂ − y₁)/(x₂ − x₁). Det spelar ingen roll vilken punkt du kallar 1 och 2 – men var konsekvent i täljare och nämnare.</li>
+      <li>Var försiktig med minustecken: 6 − (−4) = 6 + 4.</li>
+      <li>I c): vad händer när y-värdena är lika?</li>
+    </ul>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span>k = (12 − 3)/(5 − 2) = 9/3 = <span class="ans">3</span></div>
+    <div class="sol-part"><span class="l">b)</span>k = (6 − (−4))/(3 − (−2)) = 10/5 = <span class="ans">2</span></div>
+    <div class="sol-part"><span class="l">c)</span>k = (7 − 7)/(5 − 1) = 0/4 = <span class="ans">0</span><br>
+      <span class="note">Linjen är vågrät – passningen går rakt i sidled.</span></div>
+    <div class="sol-part"><span class="l">d)</span>k = (−8 − 4)/(3 − (−3)) = −12/6 = <span class="ans">−2</span><br>
+      <span class="note">Negativt k-värde: linjen lutar nedåt när man går åt höger.</span></div>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 2</h2><span class="topic">Lutning ur en graf</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>En klubbs fanshop släpper en ny matchtröja. Grafen visar hur många tröjor, <i>y</i>, som sålts totalt <i>x</i> dagar efter släppet. Punkterna A = (2, 150), B = (4, 250) och C = (10, 550) ligger på grafen.</p>
+    <div class="fig" id="g2"></div>
+    <p>Bestäm lutningen för en linje genom punkterna</p>
+    <ul class="parts">
+      <li><span class="l">a)</span>A och B</li>
+      <li><span class="l">b)</span>B och C</li>
+      <li><span class="l">c)</span>A och C</li>
+      <li><span class="l">d)</span>Vad visar de tre beräkningarna? Vad betyder lutningen för fanshopen?</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ul>
+      <li>Räkna k = Δy/Δx för varje par av punkter.</li>
+      <li>Jämför svaren. Vad innebär det att lutningen är densamma mellan alla par?</li>
+      <li>Enheten för k är "tröjor per dag".</li>
+    </ul>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span>k = (250 − 150)/(4 − 2) = 100/2 = <span class="ans">50</span></div>
+    <div class="sol-part"><span class="l">b)</span>k = (550 − 250)/(10 − 4) = 300/6 = <span class="ans">50</span></div>
+    <div class="sol-part"><span class="l">c)</span>k = (550 − 150)/(10 − 2) = 400/8 = <span class="ans">50</span></div>
+    <div class="sol-part"><span class="l">d)</span>Lutningen är densamma oavsett vilka två punkter man väljer. Det visar att punkterna ligger på <b>samma räta linje</b> – en rät linje har samma lutning överallt.<br>
+      För fanshopen betyder k = 50 att de säljer <b>50 tröjor per dag</b>.</div>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 3</h2><span class="topic">Räta linjens ekvation ur en graf</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>Biljetterna till ett derby släpps. Grafen visar hur många biljetter, <i>y</i> tusen, som finns kvar <i>x</i> dagar efter släppet.</p>
+    <div class="fig" id="g3"></div>
+    <ul class="parts">
+      <li><span class="l">a)</span>Läs av två punkter på linjen och bestäm linjens k-värde och m-värde.</li>
+      <li><span class="l">b)</span>Ange linjens ekvation.</li>
+      <li><span class="l">c)</span>Vad betyder k-värdet för biljettförsäljningen?</li>
+      <li><span class="l">d)</span>Efter hur många dagar är biljetterna slutsålda?</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ul>
+      <li>Välj punkter där linjen går genom ett hörn i rutnätet, så blir avläsningen exakt.</li>
+      <li>m-värdet är y-värdet där linjen skär y-axeln (där x = 0).</li>
+      <li>Linjen lutar nedåt – vilket tecken får k då?</li>
+      <li>"Slutsålda" betyder att y = 0.</li>
+    </ul>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span>Linjen går till exempel genom (0, 60) och (4, 20).<br>
+      k = (20 − 60)/(4 − 0) = −40/4 = <span class="ans">−10</span><br>
+      Linjen skär y-axeln i 60, alltså <span class="ans">m = 60</span>.</div>
+    <div class="sol-part"><span class="l">b)</span><span class="ans">y = −10x + 60</span></div>
+    <div class="sol-part"><span class="l">c)</span>Antalet biljetter kvar minskar med 10 tusen varje dag – det säljs <b>10 000 biljetter per dag</b>.</div>
+    <div class="sol-part"><span class="l">d)</span>Slutsålt när y = 0: &nbsp;−10x + 60 = 0 &nbsp;⇒&nbsp; 10x = 60 &nbsp;⇒&nbsp; x = 6.<br>
+      Biljetterna är slutsålda efter <span class="ans">6 dagar</span> (där linjen skär x-axeln).</div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 4</h2><span class="topic">Linjens ekvation från k och en punkt</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>En linje på taktiktavlan har lutningen k = 3 och går genom punkten (2, 5).</p>
+    <ul class="parts">
+      <li><span class="l">a)</span>Bestäm linjens m-värde utan att rita linjen.</li>
+      <li><span class="l">b)</span>Bestäm linjens ekvation.</li>
+      <li><span class="l">c)</span>Bestäm ekvationen för en rät linje som har k = −2 och som går genom punkten (−1, 8).</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ul>
+      <li>Sätt in k, x och y i y = kx + m. Då blir m det enda okända – lös ut det.</li>
+      <li>I a): 5 = 3 · 2 + m.</li>
+      <li>I c): tänk på att −2 · (−1) = +2.</li>
+    </ul>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span>Sätt in k = 3, x = 2 och y = 5 i y = kx + m:<br>
+      5 = 3 · 2 + m &nbsp;⇒&nbsp; 5 = 6 + m &nbsp;⇒&nbsp; <span class="ans">m = −1</span></div>
+    <div class="sol-part"><span class="l">b)</span><span class="ans">y = 3x − 1</span></div>
+    <div class="sol-part"><span class="l">c)</span>8 = −2 · (−1) + m &nbsp;⇒&nbsp; 8 = 2 + m &nbsp;⇒&nbsp; m = 6<br>
+      Ekvationen är <span class="ans">y = −2x + 6</span>.</div>
+    <p class="note">Kontroll: sätt in punkten i svaret. y = 3 · 2 − 1 = 5 ✓ och y = −2 · (−1) + 6 = 8 ✓</p>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 5</h2><span class="topic">Linjens ekvation genom två punkter</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>Ett inlägg går i en rak linje genom två punkter på taktiktavlan. Bestäm ekvationen för den räta linje som går genom punkterna</p>
+    <ul class="parts">
+      <li><span class="l">a)</span>(1, 4) och (3, 10)</li>
+      <li><span class="l">b)</span>(−2, 7) och (2, −1)</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ol>
+      <li>Räkna först ut k med Δy/Δx.</li>
+      <li>Sätt sedan in k och <em>en</em> av punkterna i y = kx + m och lös ut m.</li>
+      <li>Kontrollera med den andra punkten.</li>
+    </ol>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span>k = (10 − 4)/(3 − 1) = 6/2 = 3<br>
+      Punkten (1, 4): 4 = 3 · 1 + m &nbsp;⇒&nbsp; m = 1<br>
+      Ekvationen är <span class="ans">y = 3x + 1</span>. &nbsp;<span class="note">Kontroll: 3 · 3 + 1 = 10 ✓</span></div>
+    <div class="sol-part"><span class="l">b)</span>k = (−1 − 7)/(2 − (−2)) = −8/4 = −2<br>
+      Punkten (2, −1): −1 = −2 · 2 + m &nbsp;⇒&nbsp; −1 = −4 + m &nbsp;⇒&nbsp; m = 3<br>
+      Ekvationen är <span class="ans">y = −2x + 3</span>. &nbsp;<span class="note">Kontroll: −2 · (−2) + 3 = 7 ✓</span></div>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 6</h2><span class="topic">Intervall och tallinje</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>En statistiksajt delar in målen i en match efter vilken minut, <i>x</i>, de görs (vi bortser från tilläggstid).</p>
+    <table class="t">
+      <tr><th>Intervall</th><th>Olikhet</th></tr>
+      <tr><td>A</td><td>x ≤ 15</td></tr>
+      <tr><td>B</td><td>15 &lt; x ≤ 45</td></tr>
+      <tr><td>C</td><td>45 &lt; x &lt; 75</td></tr>
+      <tr><td>D</td><td>x ≥ 75</td></tr>
+    </table>
+    <ul class="parts">
+      <li><span class="l">a)</span>Beskriv intervall B och C med ord.</li>
+      <li><span class="l">b)</span>I vilket intervall hamnar mål som görs i minut 15, 45, 60 och 75?</li>
+      <li><span class="l">c)</span>Markera intervall B på en tallinje.</li>
+      <li><span class="l">d)</span>Skriv med olikhetssymboler: "fler än 30 minuter men högst 60 minuter".</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ul>
+      <li>&lt; betyder "mindre än" (talet ingår inte). ≤ betyder "mindre än eller lika med" (talet ingår).</li>
+      <li>På tallinjen ritas en <b>ofylld ring</b> när talet inte ingår och en <b>fylld prick</b> när det ingår.</li>
+      <li>"Högst 60" betyder 60 eller mindre.</li>
+    </ul>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span>B: <b>mer än 15 minuter och mindre än eller lika med 45 minuter.</b><br>
+      C: <b>mer än 45 minuter och mindre än 75 minuter.</b></div>
+    <div class="sol-part"><span class="l">b)</span>Minut 15 → <span class="ans">A</span> (x ≤ 15 innehåller 15).<br>
+      Minut 45 → <span class="ans">B</span> (15 &lt; x ≤ 45 innehåller 45).<br>
+      Minut 60 → <span class="ans">C</span>.<br>
+      Minut 75 → <span class="ans">D</span> (x ≥ 75 innehåller 75, men C gör det inte).</div>
+    <div class="sol-part"><span class="l">c)</span>Ofylld ring vid 15 (ingår inte), fylld prick vid 45 (ingår):
+      <div class="nl" id="nl6"></div></div>
+    <div class="sol-part"><span class="l">d)</span><span class="ans">30 &lt; x ≤ 60</span></div>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 7</h2><span class="topic">Olikhetstecken och heltal i ett intervall</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>I tabellen jämförs lagens målskillnad. Vilket tecken, &lt;, &gt; eller =, ska stå i rutan?</p>
+    <ul class="parts">
+      <li><span class="l">a)</span>−3 ☐ −7</li>
+      <li><span class="l">b)</span>−12 ☐ 4</li>
+      <li><span class="l">c)</span>3/4 ☐ 0,75</li>
+      <li><span class="l">d)</span>2/3 ☐ 3/5</li>
+      <li><span class="l">e)</span>Ett lags målskillnad <i>x</i> är ett heltal och −2 &lt; x ≤ 3. Hur många värden på <i>x</i> är möjliga?</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ul>
+      <li>Tänk på en tallinje: talet längst till höger är störst. −3 ligger till höger om −7.</li>
+      <li>Ett lag med målskillnad −3 ligger bättre till än ett med −7.</li>
+      <li>Bråk: gör om till decimaltal.</li>
+      <li>I e): skriv upp heltalen. Är −2 med? Är 3 med?</li>
+    </ul>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span><span class="ans">−3 &gt; −7</span> &nbsp;<span class="note">(−3 ligger längre till höger på tallinjen)</span></div>
+    <div class="sol-part"><span class="l">b)</span><span class="ans">−12 &lt; 4</span></div>
+    <div class="sol-part"><span class="l">c)</span>3/4 = 0,75, alltså <span class="ans">3/4 = 0,75</span></div>
+    <div class="sol-part"><span class="l">d)</span>2/3 ≈ 0,667 och 3/5 = 0,6, alltså <span class="ans">2/3 &gt; 3/5</span></div>
+    <div class="sol-part"><span class="l">e)</span>−2 ingår inte (&lt;), men 3 ingår (≤). Heltalen är −1, 0, 1, 2 och 3: <span class="ans">5 värden</span>.</div>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 8</h2><span class="topic">Lösa olikheter</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>Lös olikheterna.</p>
+    <ul class="parts">
+      <li><span class="l">a)</span>x + 4 &gt; 11</li>
+      <li><span class="l">b)</span>3x − 2 &lt; 10</li>
+      <li><span class="l">c)</span>−2x &gt; −10</li>
+      <li><span class="l">d)</span>5x − 3 ≥ 2x + 9</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ul>
+      <li>Gör som med en ekvation: samla x på ena sidan och talen på den andra.</li>
+      <li>I c): när du delar med −2 måste du <b>vända olikhetstecknet</b>.</li>
+      <li>I d): subtrahera 2x från båda leden först.</li>
+    </ul>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span>x + 4 &gt; 11 &nbsp;⇒&nbsp; <span class="ans">x &gt; 7</span></div>
+    <div class="sol-part"><span class="l">b)</span>3x − 2 &lt; 10 &nbsp;⇒&nbsp; 3x &lt; 12 &nbsp;⇒&nbsp; <span class="ans">x &lt; 4</span></div>
+    <div class="sol-part"><span class="l">c)</span>−2x &gt; −10. Dela med −2 och <b>vänd tecknet</b>: <span class="ans">x &lt; 5</span><br>
+      <span class="note">Kontroll med x = 0: −2 · 0 = 0 &gt; −10 ✓. Med x = 6: −12 &gt; −10 ✗. Alltså stämmer x &lt; 5.</span></div>
+    <div class="sol-part"><span class="l">d)</span>5x − 3 ≥ 2x + 9 &nbsp;⇒&nbsp; 3x − 3 ≥ 9 &nbsp;⇒&nbsp; 3x ≥ 12 &nbsp;⇒&nbsp; <span class="ans">x ≥ 4</span></div>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 9</h2><span class="topic">Olikhet i ett sammanhang</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>En supporter kan välja mellan två sätt att gå på hemmamatcher:</p>
+    <p><b>Alt 1:</b> Säsongskort för 1 500 kr plus 50 kr per match (för mat och programblad).<br>
+       <b>Alt 2:</b> Lösbiljett för 200 kr per match.</p>
+    <ul class="parts">
+      <li><span class="l">a)</span>Skriv ett uttryck för kostnaden för <i>x</i> matcher med Alt 1 och med Alt 2.</li>
+      <li><span class="l">b)</span>Hur många matcher måste man gå på för att säsongskortet ska löna sig? Besvara frågan med hjälp av en olikhet som du ställer upp och löser.</li>
+      <li><span class="l">c)</span>Vid hur många matcher kostar båda alternativen lika mycket?</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ul>
+      <li>Alt 1: en fast kostnad plus en kostnad per match. Alt 2: bara kostnad per match.</li>
+      <li>"Säsongskortet lönar sig" betyder att Alt 1 är <em>billigare</em> än Alt 2: Alt 1 &lt; Alt 2.</li>
+      <li>x är ett antal matcher, så svaret ska vara ett heltal.</li>
+    </ul>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span>Alt 1: <span class="ans">1500 + 50x</span> kr. &nbsp;Alt 2: <span class="ans">200x</span> kr.</div>
+    <div class="sol-part"><span class="l">b)</span>Säsongskortet lönar sig när<br>
+      1500 + 50x &lt; 200x &nbsp;⇒&nbsp; 1500 &lt; 150x &nbsp;⇒&nbsp; 10 &lt; x, dvs. x &gt; 10.<br>
+      Man måste gå på <span class="ans">minst 11 matcher</span>.</div>
+    <div class="sol-part"><span class="l">c)</span>1500 + 50x = 200x &nbsp;⇒&nbsp; x = 10. Vid <span class="ans">10 matcher</span> kostar båda 2 000 kr.
+      <div class="fig" id="g9"></div>
+      <span class="note">Röd linje: Alt 1 (y = 50x + 1500). Blå linje: Alt 2 (y = 200x). Till höger om skärningspunkten (10, 2000) ligger den röda linjen lägst – där är säsongskortet billigast.</span></div>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 10</h2><span class="topic">Linjära funktioner – tolka k och m</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>En ung spelare värvas till en Premier League-klubb. Antalet följare på hans sociala medier kan beskrivas med den linjära funktionen</p>
+    <p style="text-align:center"><b>F(t) = 8 000 + 1 500t</b></p>
+    <p>där <i>t</i> är tiden i veckor efter värvningen.</p>
+    <ul class="parts">
+      <li><span class="l">a)</span>Hur många följare har han efter 4 veckor?</li>
+      <li><span class="l">b)</span>Efter hur många veckor har han 20 000 följare?</li>
+      <li><span class="l">c)</span>Ange och tolka funktionens m-värde.</li>
+      <li><span class="l">d)</span>Ange och tolka funktionens k-värde.</li>
+      <li><span class="l">e)</span>Lös olikheten F(t) &lt; 26 000 och förklara vad du har räknat ut.</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ul>
+      <li>I a): sätt in t = 4 i funktionen.</li>
+      <li>I b): sätt F(t) = 20 000 och lös ekvationen.</li>
+      <li>Jämför med y = kx + m: vilket tal står ensamt, och vilket står framför t?</li>
+      <li>m-värdet är värdet när t = 0. k-värdet är ökningen per vecka.</li>
+    </ul>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span>F(4) = 8 000 + 1 500 · 4 = 8 000 + 6 000 = <span class="ans">14 000 följare</span></div>
+    <div class="sol-part"><span class="l">b)</span>8 000 + 1 500t = 20 000 &nbsp;⇒&nbsp; 1 500t = 12 000 &nbsp;⇒&nbsp; t = 8. Efter <span class="ans">8 veckor</span>.</div>
+    <div class="sol-part"><span class="l">c)</span><span class="ans">m = 8 000.</span> Han hade 8 000 följare när han värvades (t = 0).</div>
+    <div class="sol-part"><span class="l">d)</span><span class="ans">k = 1 500.</span> Antalet följare ökar med 1 500 per vecka.</div>
+    <div class="sol-part"><span class="l">e)</span>8 000 + 1 500t &lt; 26 000 &nbsp;⇒&nbsp; 1 500t &lt; 18 000 &nbsp;⇒&nbsp; <span class="ans">t &lt; 12</span><br>
+      Under de första 12 veckorna efter värvningen har han färre än 26 000 följare.</div>
+  </div>
+</section>
+
+<section class="check">
+  <h2>Vad behöver jag träna mer på?</h2>
+  <p class="note">Jämför med lösningarna och bocka för de områden du vill öva mer på.</p>
+  <label><input type="checkbox"> Lutning (k-värde) från två punkter och ur en graf (uppgift 1–2)</label>
+  <label><input type="checkbox"> Räta linjens ekvation y = kx + m (uppgift 3–5)</label>
+  <label><input type="checkbox"> Intervall, tallinje och olikhetstecken (uppgift 6–7)</label>
+  <label><input type="checkbox"> Lösa olikheter (uppgift 8–9)</label>
+  <label><input type="checkbox"> Linjära funktioner – tolka k och m (uppgift 10)</label>
+</section>
+</main>
+
+<script>
+  // ---------- Flikar ----------
+  function showTab(task, name) {
+    task.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'));
+    task.querySelectorAll('.panel').forEach(p => { p.hidden = !p.classList.contains(name); });
+  }
+  document.querySelectorAll('.task').forEach(task => {
+    task.querySelectorAll('.tabs button').forEach(btn => {
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.addEventListener('click', () => showTab(task, btn.dataset.tab));
+    });
+  });
+  document.querySelectorAll('[data-all]').forEach(btn => {
+    btn.addEventListener('click', () => document.querySelectorAll('.task').forEach(t => showTab(t, btn.dataset.all)));
+  });
+
+  // ---------- SVG-diagram (koordinater med punkt, etiketter med decimalkomma) ----------
+  const num = v => String(v).replace('.', ',').replace('-', '−');
+  function plot(id, o) {
+    const W = 400, H = 280, L = 48, R = 18, T = 16, B = 34;
+    const sx = x => L + (x - o.x0) / (o.x1 - o.x0) * (W - L - R);
+    const sy = y => T + (o.y1 - y) / (o.y1 - o.y0) * (H - T - B);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">`;
+    s += `<defs><clipPath id="${id}c"><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}"/></clipPath></defs>`;
+    for (let x = o.x0; x <= o.x1 + 1e-9; x += o.dx) s += `<line class="gr" x1="${sx(x)}" y1="${T}" x2="${sx(x)}" y2="${H - B}"/>`;
+    for (let y = o.y0; y <= o.y1 + 1e-9; y += o.dy) s += `<line class="gr" x1="${L}" y1="${sy(y)}" x2="${W - R}" y2="${sy(y)}"/>`;
+    const ax = sx(Math.max(o.x0, Math.min(0, o.x1))), ay = sy(Math.max(o.y0, Math.min(0, o.y1)));
+    s += `<line class="ax" x1="${L}" y1="${ay}" x2="${W - R + 6}" y2="${ay}"/><line class="ax" x1="${ax}" y1="${H - B}" x2="${ax}" y2="${T - 6}"/>`;
+    s += `<path class="ax" d="M${W - R + 6} ${ay} l-7 -4 m7 4 l-7 4"/><path class="ax" d="M${ax} ${T - 6} l-4 7 m4 -7 l4 7"/>`;
+    for (let x = o.x0; x <= o.x1 + 1e-9; x += o.lx) if (Math.abs(x) > 1e-9) s += `<text class="tk" x="${sx(x)}" y="${ay + 15}" text-anchor="middle">${num(x)}</text>`;
+    for (let y = o.y0; y <= o.y1 + 1e-9; y += o.ly) if (Math.abs(y) > 1e-9) s += `<text class="tk" x="${ax - 6}" y="${sy(y) + 4}" text-anchor="end">${num(y)}</text>`;
+    s += `<text class="tk" x="${W - R + 4}" y="${ay - 8}" text-anchor="end" font-style="italic">${o.xn || 'x'}</text>`;
+    s += `<text class="tk" x="${ax + 8}" y="${T}" font-style="italic">${o.yn || 'y'}</text>`;
+    (o.lines || []).forEach(l => { s += `<line class="${l.cls || 'ln'}" clip-path="url(#${id}c)" x1="${sx(o.x0)}" y1="${sy(l.k * o.x0 + l.m)}" x2="${sx(o.x1)}" y2="${sy(l.k * o.x1 + l.m)}"/>`; });
+    (o.pts || []).forEach(p => {
+      s += `<circle class="pt" cx="${sx(p.x)}" cy="${sy(p.y)}" r="4"/>`;
+      if (p.t) s += `<text class="ptl" x="${sx(p.x) + (p.ox || 8)}" y="${sy(p.y) + (p.oy || -8)}" text-anchor="${p.a || 'start'}">${p.t}</text>`;
+    });
+    document.getElementById(id).innerHTML = s + '</svg>';
+  }
+  function numberline(id, o) {
+    const W = 400, H = 62, L = 18, R = 24, y = 24;
+    const sx = v => L + (v - o.min) / (o.max - o.min) * (W - L - R);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">`;
+    s += `<line class="ax" x1="${L - 8}" y1="${y}" x2="${W - R + 14}" y2="${y}"/><path class="ax" d="M${W - R + 14} ${y} l-7 -4 m7 4 l-7 4"/>`;
+    for (let v = o.min; v <= o.max + 1e-9; v += o.step) s += `<line class="ax" x1="${sx(v)}" y1="${y - 5}" x2="${sx(v)}" y2="${y + 5}"/><text class="tk" x="${sx(v)}" y="${y + 22}" text-anchor="middle">${num(v)}</text>`;
+    s += `<text class="tk" x="${W - R + 12}" y="${y - 10}" font-style="italic">x</text>`;
+    s += `<line class="seg" x1="${sx(o.a)}" y1="${y}" x2="${sx(o.b)}" y2="${y}"/>`;
+    s += `<circle class="${o.aIn ? 'closed' : 'open'}" cx="${sx(o.a)}" cy="${y}" r="5.5"/><circle class="${o.bIn ? 'closed' : 'open'}" cx="${sx(o.b)}" cy="${y}" r="5.5"/>`;
+    document.getElementById(id).innerHTML = s + '</svg>';
+  }
+
+  plot('g2', { label: 'Sålda tröjor mot dagar', x0: 0, x1: 12, y0: 0, y1: 700, dx: 1, dy: 50, lx: 2, ly: 100, xn: 'x (dagar)', yn: 'y (tröjor)',
+    lines: [{ k: 50, m: 50 }], pts: [{ x: 2, y: 150, t: 'A', ox: 8, oy: 4 }, { x: 4, y: 250, t: 'B', ox: 8, oy: 4 }, { x: 10, y: 550, t: 'C', ox: 8, oy: 4 }] });
+  plot('g3', { label: 'Biljetter kvar mot dagar', x0: 0, x1: 8, y0: 0, y1: 70, dx: 1, dy: 10, lx: 1, ly: 10, xn: 'x (dagar)', yn: 'y (tusen)',
+    lines: [{ k: -10, m: 60 }] });
+  plot('g9', { label: 'Kostnad för två alternativ', x0: 0, x1: 16, y0: 0, y1: 3200, dx: 1, dy: 200, lx: 2, ly: 400, xn: 'x (matcher)', yn: 'kr',
+    lines: [{ k: 50, m: 1500 }, { k: 200, m: 0, cls: 'ln2' }], pts: [{ x: 10, y: 2000, t: '(10, 2000)', ox: -8, oy: -10, a: 'end' }] });
+  numberline('nl6', { label: 'Intervallet 15 < x ≤ 45', min: 0, max: 90, step: 15, a: 15, b: 45, aIn: false, bIn: true });
+</script>
+</body>
+</html>

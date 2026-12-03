@@ -8,16 +8,19 @@
   :root {
     --bg: #f6f5f1; --card: #ffffff; --text: #1f2328; --muted: #5f6670; --line: #e2e0d8;
     --blue: #2f5fa7; --blue-soft: #e8eef8; --red: #b8211d; --red-soft: #fbe8e6;
+    --violet: #5b35c9; --violet-soft: #eceaf8;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #17191c; --card: #202328; --text: #e6e6e3; --muted: #a2a8b0; --line: #33373d;
       --blue: #7ea6e8; --blue-soft: #24304a; --red: #f2766f; --red-soft: #3d2221;
+      --violet: #a58bff; --violet-soft: #262440;
     }
   }
   :root[data-theme="dark"] {
     --bg: #17191c; --card: #202328; --text: #e6e6e3; --muted: #a2a8b0; --line: #33373d;
     --blue: #7ea6e8; --blue-soft: #24304a; --red: #f2766f; --red-soft: #3d2221;
+    --violet: #a58bff; --violet-soft: #262440;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
@@ -37,14 +40,15 @@
   .card p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
   .card .go { font-weight: 600; color: var(--c); }
   .p1 { --c: var(--blue); --c-soft: var(--blue-soft); }
-  .p2 { --c: var(--red); --c-soft: var(--red-soft); }
+  .p2, .p3 { --c: var(--red); --c-soft: var(--red-soft); }
+  .p4 { --c: var(--violet); --c-soft: var(--violet-soft); }
   .how { margin-top: 32px; font-size: 15px; color: var(--muted); }
 </style>
 </head>
 <body>
 <main>
   <div class="kicker">Matematik nivå 1b · Träning på E-nivå</div>
-  <h1>Övningsprov i sannolikhet</h1>
+  <h1>Simons övningsprov</h1>
   <p class="intro">Välj ett prov. Varje uppgift har tre flikar: <b>Uppgift</b>, <b>Tips</b> och <b>Lösning</b>.</p>
 
   <div class="cards">
@@ -58,6 +62,18 @@
       <span class="num">Övningsprov 2</span>
       <h2>Sannolikhet · Fotboll</h2>
       <p>Straffar, trupper, västar och tröjnummer i Premier League. Samma typ av uppgifter, nytt tema.</p>
+      <span class="go">Öppna →</span>
+    </a>
+    <a class="card p3" href="prov3.html">
+      <span class="num">Övningsprov 3</span>
+      <h2>Räta linjen och olikheter · Fotboll</h2>
+      <p>k-värde, y = kx + m, intervall, olikheter och linjära funktioner – med tröjförsäljning, biljetter och säsongskort.</p>
+      <span class="go">Öppna →</span>
+    </a>
+    <a class="card p4" href="rata-linjen.html">
+      <span class="num">Interaktiv</span>
+      <h2>Räta linjen y = kx + m</h2>
+      <p>Dra i k och m och se hur linjen ändras. Lös olikheter grafiskt och se när tecknet vänds.</p>
       <span class="go">Öppna →</span>
     </a>
   </div>

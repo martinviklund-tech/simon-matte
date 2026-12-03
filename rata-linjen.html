@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Räta linjen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,650;1,7..72,400&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f3f4f7; --panel: #ffffff; --fg: #1b1e2b; --muted: #5d6275; --line: #d6d9e3; --grid: #eef0f4;
+  --accent: #5b35c9; --red: #d22f2f; --blue: #1f62d6; --green: #1f9a3e; --chip: #eceaf8;
+  --ok: #1f7a4a; --warn: #9a6a00; --bad: #b3261e;
+  --f-display: "Literata", Georgia, "Times New Roman", serif;
+  --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12141c; --panel: #1a1d28; --fg: #e6e8f0; --muted: #9a9fb3; --line: #2e3242; --grid: #20232f;
+    --accent: #a58bff; --red: #ff6b6b; --blue: #6ea2ff; --green: #5fd27f; --chip: #262440;
+    --ok: #57c98a; --warn: #e0b040; --bad: #ff6b60; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12141c; --panel: #1a1d28; --fg: #e6e8f0; --muted: #9a9fb3; --line: #2e3242; --grid: #20232f;
+  --accent: #a58bff; --red: #ff6b6b; --blue: #6ea2ff; --green: #5fd27f; --chip: #262440;
+  --ok: #57c98a; --warn: #e0b040; --bad: #ff6b60; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; margin: 0; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 16px; padding-block: 24px 56px; }
+.nav { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; font-size: .9rem; }
+.nav a { color: var(--accent); text-decoration: none; }
+.nav a:hover { text-decoration: underline; }
+header h1 { font-family: var(--f-display); font-weight: 650; font-size: clamp(1.6rem, 3.2vw, 2.3rem); line-height: 1.15; margin: 0 0 .4rem; text-wrap: balance; }
+header p { margin: 0; max-width: 74ch; color: var(--muted); }
+.eyebrow { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: .5rem; }
+
+.controls {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  margin-block: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 26px; align-items: end;
+  box-shadow: 0 6px 18px -12px rgba(0,0,0,.35);
+}
+@media (max-height: 800px), (max-width: 700px) { .controls { position: static; } }
+.ctl { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ctl > label, .ctl > .lbl { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.sym { text-transform: none; letter-spacing: 0; font-size: .85rem; font-family: var(--f-display); font-style: italic; }
+.range-row { display: flex; align-items: center; gap: 10px; }
+input[type=range] { flex: 1; accent-color: var(--accent); min-width: 0; }
+.val { font-family: var(--f-mono); font-size: .9rem; min-width: 6ch; text-align: right; font-variant-numeric: tabular-nums; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 6px 8px; grid-column: 1 / -1; align-items: center; border-top: 1px solid var(--line); padding-top: 8px; }
+.btnrow .lbl { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-right: 2px; }
+button.b { font: inherit; font-size: .82rem; border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button.b:hover { border-color: var(--accent); }
+button.b[aria-pressed="true"] { background: var(--chip); color: var(--accent); border-color: transparent; font-weight: 600; }
+.seg { display: inline-flex; }
+.seg .b { border-radius: 0; min-width: 34px; }
+.seg .b:first-child { border-radius: 6px 0 0 6px; }
+.seg .b:last-child { border-radius: 0 6px 6px 0; }
+.seg .b + .b { border-left: 0; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chk { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--fg); cursor: pointer; }
+.chk input { accent-color: var(--accent); }
+.sw { display: inline-block; width: 18px; height: 3px; border-radius: 2px; }
+
+figure { margin: 0 0 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+figure h2, .card h2 { font-family: var(--f-display); font-weight: 500; font-size: 1.2rem; margin: 0; text-wrap: balance; }
+.fig-head { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.eqbig { font-family: var(--f-display); font-style: italic; font-size: 1.5rem; color: var(--red); }
+canvas { width: 100%; display: block; border-radius: 6px; touch-action: none; aspect-ratio: 1.6 / 1; }
+@media (max-width: 640px) { canvas { aspect-ratio: 1 / 1; } }
+figcaption { max-width: 78ch; color: var(--muted); font-size: .92rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--muted); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card p { margin: 0; font-size: .92rem; }
+.formula { font-family: var(--f-mono); font-size: .9rem; background: var(--chip); border-radius: 8px; padding: 10px 12px; line-height: 1.9; overflow-x: auto; }
+.formula .hl { color: var(--accent); font-weight: 500; }
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: .9rem; }
+dt { color: var(--muted); }
+dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { display: inline-block; font-size: .8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; color: var(--muted); }
+.pill.ok { color: var(--ok); } .pill.warn { color: var(--warn); } .pill.bad { color: var(--bad); }
+.steps { margin: 0; padding-left: 20px; font-family: var(--f-mono); font-size: .9rem; line-height: 1.9; }
+.steps .flip { color: var(--warn); font-family: var(--f-body); font-size: .82rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav"><a href="./">← Alla övningsprov</a><a href="prov3.html">Övningsprov 3 →</a></div>
+  <header>
+    <div class="eyebrow">Matte 1b · Kapitel 3 · Räta linjen och olikheter</div>
+    <h1>Räta linjen y = kx + m</h1>
+    <p>Dra i reglagen – eller i de två punkterna i diagrammet – och se hur <i>k</i> ändrar lutningen och <i>m</i> flyttar linjen upp och ner. Slå på olikheten för att se hur den löses grafiskt, och när tecknet måste vändas.</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Inställningar">
+    <div class="ctl">
+      <label for="kSl">Lutning <span class="sym">k</span></label>
+      <div class="range-row"><input type="range" id="kSl" min="-10" max="10" step="0.5" value="2"><span class="val" id="kVal">–</span></div>
+    </div>
+    <div class="ctl">
+      <label for="mSl">Skärning med y-axeln <span class="sym">m</span></label>
+      <div class="range-row"><input type="range" id="mSl" min="-20" max="60" step="0.5" value="1"><span class="val" id="mVal">–</span></div>
+    </div>
+    <div class="ctl">
+      <label for="dxSl">Lutningstriangel <span class="sym">Δx</span></label>
+      <div class="range-row"><input type="range" id="dxSl" min="1" max="6" step="1" value="1"><span class="val" id="dxVal">–</span></div>
+    </div>
+    <div class="ctl">
+      <span class="lbl">Olikhet <span class="sym">kx + m ? c</span></span>
+      <div class="range-row">
+        <label class="chk"><input type="checkbox" id="ineqOn"> Visa</label>
+        <span class="seg" id="opSeg">
+          <button type="button" class="b" data-op=">">&gt;</button><button type="button" class="b" data-op="≥">≥</button><button type="button" class="b" data-op="<">&lt;</button><button type="button" class="b" data-op="≤">≤</button>
+        </span>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="cSl">Högerled <span class="sym">c</span></label>
+      <div class="range-row"><input type="range" id="cSl" min="-20" max="60" step="1" value="5"><span class="val" id="cVal">–</span></div>
+    </div>
+    <div class="btnrow">
+      <span class="lbl">Exempel</span>
+      <button type="button" class="b" data-p="u4">y = 3x − 1 (uppg. 4)</button>
+      <button type="button" class="b" data-p="u5">y = −2x + 3 (uppg. 5b)</button>
+      <button type="button" class="b" data-p="u3">Biljetter kvar (uppg. 3)</button>
+      <button type="button" class="b" data-p="u8">−2x &gt; −10 (uppg. 8c)</button>
+      <button type="button" class="b" data-p="u10">Följare F &lt; 26 (uppg. 10)</button>
+      <button type="button" class="b" data-p="std">Standardvy</button>
+    </div>
+  </div>
+
+  <figure>
+    <div class="fig-head"><h2>Grafen</h2><span class="eqbig" id="eqBig">y = 2x + 1</span></div>
+    <canvas id="cv" aria-label="Koordinatsystem med den räta linjen y = kx + m"></canvas>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--red)"></span> linjen</span>
+      <span><span class="sw" style="background:var(--green)"></span> Δx</span>
+      <span><span class="sw" style="background:var(--blue)"></span> Δy</span>
+      <span id="lgIneq" hidden><span class="sw" style="background:var(--accent)"></span> lösningen till olikheten</span>
+    </div>
+    <figcaption>Den fyllda punkten på y-axeln är (0, m) – dra den upp och ner. Den ofyllda punkten sitter Δx steg till höger – dra den för att ändra lutningen. Triangeln visar att y ändras med Δy = k · Δx när x ökar med Δx.</figcaption>
+  </figure>
+
+  <div class="cards">
+    <div class="card" aria-live="polite">
+      <h2>Linjen</h2>
+      <div class="formula"><span class="hl" id="eqF">y = 2x + 1</span><br>
+        k = Δy / Δx =<span id="kFrac">–</span></div>
+      <dl>
+        <dt>Lutning k</dt><dd id="oK">–</dd>
+        <dt>m-värde (skär y-axeln)</dt><dd id="oM">–</dd>
+        <dt>Skär x-axeln (y = 0)</dt><dd id="oX0">–</dd>
+      </dl>
+      <div class="pills" id="pills"></div>
+    </div>
+    <div class="card" id="ineqCard" aria-live="polite">
+      <h2>Olikheten</h2>
+      <p id="ineqOff">Kryssa i <b>Visa</b> under Olikhet för att lösa <i>kx + m &gt; c</i> och se lösningen i grafen.</p>
+      <ol class="steps" id="ineqSteps" hidden></ol>
+      <div class="pills" id="ineqPills"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const S = { k: 2, m: 1, dx: 1, on: false, op: '>', c: 5, view: { x0: -10, x1: 10, y0: -10, y1: 10 } };
+  const STD = { x0: -10, x1: 10, y0: -10, y1: 10 };
+  const PRESETS = {
+    u4:  { k: 3, m: -1, dx: 1, on: false, view: STD },
+    u5:  { k: -2, m: 3, dx: 2, on: false, view: STD },
+    u3:  { k: -10, m: 60, dx: 2, on: false, view: { x0: -1, x1: 8, y0: -10, y1: 70 } },
+    u8:  { k: -2, m: 0, dx: 1, on: true, op: '>', c: -10, view: { x0: -4, x1: 10, y0: -16, y1: 8 } },
+    u10: { k: 1.5, m: 8, dx: 4, on: true, op: '<', c: 26, view: { x0: -2, x1: 16, y0: -4, y1: 34 } },
+    std: { view: STD }
+  };
+
+  // ---------- Formatering (svenskt decimalkomma, riktigt minustecken) ----------
+  const r2 = x => Math.round(x * 100) / 100;
+  const f = x => { const v = r2(x); const s = Math.abs(v).toString().replace('.', ','); return (v < 0 ? '−' : '') + s; };
+  function eqStr(k, m) {
+    let s = 'y = ';
+    if (k === 0) return s + f(m);
+    s += k === 1 ? 'x' : k === -1 ? '−x' : f(k) + 'x';
+    if (m > 0) s += ' + ' + f(m); else if (m < 0) s += ' − ' + f(-m);
+    return s;
+  }
+  function lhs(k, m) { return eqStr(k, m).slice(4); }
+
+  // ---------- Canvas-hjälp ----------
+  let C = {};
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of ['bg', 'panel', 'fg', 'muted', 'line', 'grid', 'accent', 'red', 'blue', 'green', 'ok', 'warn', 'bad'])
+      C[k] = cs.getPropertyValue('--' + k).trim();
+  }
+  function setup(cv) {
+    const w = cv.clientWidth, h = cv.clientHeight, ctx = cv.getContext('2d');
+    if (w < 60 || h < 40) return { ctx, w, h, skip: true };
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h, skip: false };
+  }
+  const FM = s => `${s}px "JetBrains Mono", ui-monospace, Consolas, monospace`;
+  const FI = s => `italic ${s}px "Literata", Georgia, serif`;
+  function text(ctx, t, x, y, color, align = 'left', base = 'middle', font = FM(11)) {
+    ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = base; ctx.fillText(t, x, y);
+  }
+  function tag(ctx, t, x, y, color, align = 'left', font = FM(11)) {
+    ctx.font = font; const tw = ctx.measureText(t).width;
+    const x0 = align === 'right' ? x - tw - 4 : align === 'center' ? x - tw / 2 - 3 : x - 3;
+    ctx.fillStyle = C.panel; ctx.globalAlpha = 0.9; ctx.fillRect(x0, y - 9, tw + 7, 18); ctx.globalAlpha = 1;
+    text(ctx, t, x, y, color, align, 'middle', font);
+  }
+  function niceStep(range, target) {
+    const raw = range / target, p = 10 ** Math.floor(Math.log10(raw)), q = raw / p;
+    return (q < 1.5 ? 1 : q < 3.5 ? 2 : q < 7.5 ? 5 : 10) * p;
+  }
+
+  // ---------- Geometri ----------
+  let G = null;   // senaste transform, för dragning
+  function geom(w, h) {
+    const L = 44, R = 14, T = 12, B = 26, v = S.view;
+    const sx = x => L + (x - v.x0) / (v.x1 - v.x0) * (w - L - R);
+    const sy = y => T + (v.y1 - y) / (v.y1 - v.y0) * (h - T - B);
+    const ix = px => v.x0 + (px - L) / (w - L - R) * (v.x1 - v.x0);
+    const iy = py => v.y1 - (py - T) / (h - T - B) * (v.y1 - v.y0);
+    return { L, R, T, B, w, h, sx, sy, ix, iy };
+  }
+  const yOf = x => S.k * x + S.m;
+  function solveIneq() {        // lösning till kx + m op c
+    const strict = S.op === '>' || S.op === '<', gt = S.op === '>' || S.op === '≥';
+    if (S.k === 0) { const ok = gt ? (strict ? S.m > S.c : S.m >= S.c) : (strict ? S.m < S.c : S.m <= S.c); return { all: ok, none: !ok }; }
+    const xs = (S.c - S.m) / S.k;
+    const flip = S.k < 0;
+    const right = gt !== flip;          // lösningen ligger till höger om xs
+    return { xs, right, strict, flip };
+  }
+
+  // ---------- Ritning ----------
+  function draw() {
+    const { ctx, w, h, skip } = setup($('cv')); if (skip) return;
+    const g = G = geom(w, h), v = S.view, { sx, sy, L, R, T, B } = g;
+    const stepX = niceStep(v.x1 - v.x0, w < 500 ? 8 : 14), stepY = niceStep(v.y1 - v.y0, h < 300 ? 8 : 12);
+    // rutnät
+    ctx.lineWidth = 1; ctx.strokeStyle = C.grid;
+    for (let x = Math.ceil(v.x0 / stepX) * stepX; x <= v.x1 + 1e-9; x += stepX) { ctx.beginPath(); ctx.moveTo(sx(x), T); ctx.lineTo(sx(x), h - B); ctx.stroke(); }
+    for (let y = Math.ceil(v.y0 / stepY) * stepY; y <= v.y1 + 1e-9; y += stepY) { ctx.beginPath(); ctx.moveTo(L, sy(y)); ctx.lineTo(w - R, sy(y)); ctx.stroke(); }
+    // axlar
+    const ax = sx(Math.min(Math.max(0, v.x0), v.x1)), ay = sy(Math.min(Math.max(0, v.y0), v.y1));
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(L, ay); ctx.lineTo(w - R + 6, ay); ctx.moveTo(ax, h - B); ctx.lineTo(ax, T - 4); ctx.stroke();
+    ctx.fillStyle = C.muted;
+    ctx.beginPath(); ctx.moveTo(w - R + 8, ay); ctx.lineTo(w - R, ay - 4); ctx.lineTo(w - R, ay + 4); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(ax, T - 6); ctx.lineTo(ax - 4, T + 2); ctx.lineTo(ax + 4, T + 2); ctx.fill();
+    for (let x = Math.ceil(v.x0 / stepX) * stepX; x <= v.x1 + 1e-9; x += stepX) if (Math.abs(x) > 1e-9) text(ctx, f(x), sx(x), Math.min(ay + 12, h - 8), C.muted, 'center');
+    for (let y = Math.ceil(v.y0 / stepY) * stepY; y <= v.y1 + 1e-9; y += stepY) if (Math.abs(y) > 1e-9) text(ctx, f(y), Math.max(ax - 5, 30), sy(y), C.muted, 'right');
+    text(ctx, 'x', w - R - 2, ay - 10, C.muted, 'right', 'middle', FI(14));
+    text(ctx, 'y', ax + 8, T + 4, C.muted, 'left', 'middle', FI(14));
+
+    ctx.save(); ctx.beginPath(); ctx.rect(L, T, w - L - R, h - T - B); ctx.clip();
+
+    // olikhet: linjen y = c och lösningsmängden
+    let sol = null;
+    if (S.on) {
+      sol = solveIneq();
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(L, sy(S.c)); ctx.lineTo(w - R, sy(S.c)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = C.accent; ctx.globalAlpha = 0.10;
+      if (sol.all) ctx.fillRect(L, T, w - L - R, h - T - B);
+      else if (!sol.none) {
+        const xp = sx(sol.xs);
+        if (sol.right) ctx.fillRect(xp, T, w - R - xp, h - T - B); else ctx.fillRect(L, T, xp - L, h - T - B);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // linjen
+    ctx.strokeStyle = C.red; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(sx(v.x0), sy(yOf(v.x0))); ctx.lineTo(sx(v.x1), sy(yOf(v.x1))); ctx.stroke();
+
+    // del av linjen som uppfyller olikheten
+    if (sol && !sol.none) {
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 5; ctx.globalAlpha = 0.55;
+      const a = sol.all ? v.x0 : sol.right ? sol.xs : v.x0, b = sol.all ? v.x1 : sol.right ? v.x1 : sol.xs;
+      ctx.beginPath(); ctx.moveTo(sx(a), sy(yOf(a))); ctx.lineTo(sx(b), sy(yOf(b))); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+
+    // lutningstriangel från (0, m) till (Δx, m + kΔx)
+    const x2 = S.dx, y1 = S.m, y2 = yOf(x2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = C.green; ctx.beginPath(); ctx.moveTo(sx(0), sy(y1)); ctx.lineTo(sx(x2), sy(y1)); ctx.stroke();
+    ctx.strokeStyle = C.blue; ctx.beginPath(); ctx.moveTo(sx(x2), sy(y1)); ctx.lineTo(sx(x2), sy(y2)); ctx.stroke();
+    ctx.restore();
+
+    // etiketter för triangeln (utanför klipp men inom canvas)
+    const inView = (x, y) => x >= v.x0 && x <= v.x1 && y >= v.y0 && y <= v.y1;
+    if (inView(x2 / 2, y1)) tag(ctx, 'Δx = ' + f(S.dx), sx(x2 / 2), sy(y1) + 14, C.green, 'center');
+    const ymid = (y1 + y2) / 2;
+    if (S.k !== 0 && inView(x2, ymid)) tag(ctx, 'Δy = ' + f(S.k * S.dx), sx(x2) + 7, sy(ymid), C.blue, 'left');
+
+    // olikhetens skärningspunkt och x-axelns markering
+    if (sol && !sol.all && !sol.none && sol.xs >= v.x0 && sol.xs <= v.x1) {
+      const xp = sx(sol.xs);
+      ctx.setLineDash([3, 4]); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(xp, sy(S.c)); ctx.lineTo(xp, ay); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(xp, ay); ctx.lineTo(sol.right ? w - R : L, ay); ctx.stroke();
+      ctx.beginPath(); ctx.arc(xp, ay, 6, 0, 2 * Math.PI);
+      ctx.fillStyle = sol.strict ? C.panel : C.accent; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke();
+      tag(ctx, 'x = ' + f(sol.xs), xp, ay + 30 > h - 8 ? ay - 18 : ay + 30, C.accent, 'center');
+    }
+    if (S.on && S.c >= v.y0 && S.c <= v.y1) tag(ctx, 'y = ' + f(S.c), w - R - 4, sy(S.c) - 11, C.muted, 'right');
+
+    // dragbara punkter
+    const handle = (x, y, filled) => {
+      if (!inView(x, y)) return;
+      ctx.beginPath(); ctx.arc(sx(x), sy(y), 7, 0, 2 * Math.PI);
+      ctx.fillStyle = filled ? C.red : C.panel; ctx.fill(); ctx.strokeStyle = C.red; ctx.lineWidth = 2.4; ctx.stroke();
+    };
+    handle(0, S.m, true); handle(x2, y2, false);
+    if (inView(0, S.m)) tag(ctx, '(0, ' + f(S.m) + ')', sx(0) - 12, sy(S.m), C.red, 'right');
+  }
+
+  // ---------- Text ----------
+  function updateText() {
+    $('kVal').textContent = f(S.k); $('mVal').textContent = f(S.m); $('dxVal').textContent = f(S.dx); $('cVal').textContent = f(S.c);
+    const eq = eqStr(S.k, S.m);
+    $('eqBig').textContent = eq; $('eqF').textContent = eq;
+    $('kFrac').textContent = f(S.k * S.dx) + ' / ' + f(S.dx) + ' = ' + f(S.k);
+    $('oK').textContent = f(S.k); $('oM').textContent = f(S.m);
+    $('oX0').textContent = S.k === 0 ? (S.m === 0 ? 'hela x-axeln' : 'skär inte') : 'x = ' + f(-S.m / S.k);
+    const p = S.k > 0 ? ['ok', 'växande (k > 0)'] : S.k < 0 ? ['bad', 'avtagande (k < 0)'] : ['warn', 'vågrät (k = 0)'];
+    $('pills').innerHTML = `<span class="pill ${p[0]}">${p[1]}</span>`;
+    document.querySelectorAll('#opSeg .b').forEach(b => b.setAttribute('aria-pressed', b.dataset.op === S.op ? 'true' : 'false'));
+    $('ineqOn').checked = S.on; $('lgIneq').hidden = !S.on;
+    $('ineqOff').hidden = S.on; $('ineqSteps').hidden = !S.on;
+    if (!S.on) { $('ineqPills').innerHTML = ''; return; }
+    const sol = solveIneq(), opF = { '>': '<', '<': '>', '≥': '≤', '≤': '≥' };
+    let st = `<li>${lhs(S.k, S.m)} ${S.op} ${f(S.c)}</li>`;
+    if (S.k === 0) {
+      st += `<li>${f(S.m)} ${S.op} ${f(S.c)} – x finns inte kvar</li>`;
+      $('ineqSteps').innerHTML = st;
+      $('ineqPills').innerHTML = sol.all ? '<span class="pill ok">sant för alla x</span>' : '<span class="pill bad">ingen lösning</span>';
+      return;
+    }
+    if (S.m !== 0) st += `<li>${S.k === 1 ? '' : S.k === -1 ? '−' : f(S.k)}x ${S.op} ${f(S.c)} ${S.m > 0 ? '−' : '+'} ${f(Math.abs(S.m))} = ${f(S.c - S.m)}</li>`;
+    const op2 = sol.flip ? opF[S.op] : S.op;
+    if (S.k !== 1) st += `<li>x ${op2} ${f(S.c - S.m)} / ${f(S.k)}${sol.flip ? ' <span class="flip">← dela med negativt tal: vänd tecknet!</span>' : ''}</li>`;
+    st += `<li><b>x ${op2} ${f(sol.xs)}</b></li>`;
+    $('ineqSteps').innerHTML = st;
+    $('ineqPills').innerHTML = (sol.flip ? '<span class="pill warn">tecknet vändes (k < 0)</span>' : '') +
+      `<span class="pill">${sol.strict ? 'ofylld ring – gränsen ingår inte' : 'fylld prick – gränsen ingår'}</span>`;
+  }
+
+  function all() { readColors(); updateText(); draw(); }
+
+  // ---------- Händelser ----------
+  const sync = () => { $('kSl').value = S.k; $('mSl').value = S.m; $('dxSl').value = S.dx; $('cSl').value = S.c; };
+  $('kSl').addEventListener('input', e => { S.k = +e.target.value; all(); });
+  $('mSl').addEventListener('input', e => { S.m = +e.target.value; all(); });
+  $('dxSl').addEventListener('input', e => { S.dx = +e.target.value; all(); });
+  $('cSl').addEventListener('input', e => { S.c = +e.target.value; all(); });
+  $('ineqOn').addEventListener('change', e => { S.on = e.target.checked; all(); });
+  document.querySelectorAll('#opSeg .b').forEach(b => b.addEventListener('click', () => { S.op = b.dataset.op; S.on = true; all(); }));
+  document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+    const p = PRESETS[b.dataset.p];
+    Object.assign(S, p, { view: { ...p.view } });
+    sync(); all();
+  }));
+
+  // dra i punkterna (0, m) och (Δx, m + kΔx)
+  const cv = $('cv'); let drag = null;
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const snap = (x, s) => Math.round(x / s) * s;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  cv.addEventListener('pointerdown', e => {
+    if (!G) return; const p = pos(e);
+    const d0 = Math.hypot(p.x - G.sx(0), p.y - G.sy(S.m)), d1 = Math.hypot(p.x - G.sx(S.dx), p.y - G.sy(yOf(S.dx)));
+    if (Math.min(d0, d1) > 18) return;
+    drag = d1 < d0 ? 'k' : 'm'; cv.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!G) return; const p = pos(e);
+    if (!drag) {
+      const near = Math.min(Math.hypot(p.x - G.sx(0), p.y - G.sy(S.m)), Math.hypot(p.x - G.sx(S.dx), p.y - G.sy(yOf(S.dx))));
+      cv.style.cursor = near < 18 ? 'grab' : 'default'; return;
+    }
+    const y = G.iy(p.y);
+    if (drag === 'm') S.m = clamp(snap(y, 0.5), -20, 60);
+    else S.k = clamp(snap((y - S.m) / S.dx, 0.5), -10, 10);
+    sync(); all();
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(all, 80); });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', all);
+  new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+  sync(); all();
+})();
+</script>
+</body>
+</html>

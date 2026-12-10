@@ -89,6 +89,10 @@
   table.t { border-collapse: collapse; margin: 6px 0 12px; font-size: 15px; }
   table.t th, table.t td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
   table.t th { background: var(--accent-soft); }
+  .extra { border-left: 5px solid var(--tip); background: var(--tip-soft); border-radius: 10px; padding: 14px 18px; margin: 36px 0 20px; }
+  .extra h2 { font-size: 21px; margin: 0 0 6px; }
+  .extra p { margin: 0; }
+  .wrong-sol { font-family: "Comic Sans MS", "Segoe Print", cursive; background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 14px; margin: 0 0 12px; line-height: 1.8; }
   .check { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
   .check h2 { font-size: 20px; margin: 0 0 8px; }
   .check label { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; cursor: pointer; }
@@ -488,6 +492,147 @@
   </div>
 </section>
 
+<div class="extra">
+  <h2>Extra träning: noggrannhet</h2>
+  <p>Uppgift 11–13 tränar tre saker som är lätta att slarva med: <b>plus- och minustecken</b>, att <b>hålla ihop x och y från samma punkt</b>, och att <b>vända olikhetstecknet</b> när man multiplicerar eller dividerar med ett negativt tal.</p>
+</div>
+
+<!-- ============ 11 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 11</h2><span class="topic">Hitta felet – rätt punkt när du räknar ut m</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>Assisterande tränaren ska bestämma ekvationen för en passning som går genom punkterna <b>(−2, 5)</b> och <b>(3, −5)</b> på taktiktavlan. Han skriver:</p>
+    <div class="wrong-sol">
+      k = (−5 − 5)/(3 − (−2)) = −10/5 = −2<br>
+      5 = −2 · 3 + m<br>
+      5 = −6 + m<br>
+      m = 11 &nbsp;&nbsp;Svar: y = −2x + 11
+    </div>
+    <ul class="parts">
+      <li><span class="l">a)</span>Är k-värdet rätt?</li>
+      <li><span class="l">b)</span>Vilket fel har tränaren gjort när han räknar ut m? Visa hur man kan upptäcka felet genom att sätta in punkterna i hans svar.</li>
+      <li><span class="l">c)</span>Bestäm den rätta ekvationen.</li>
+      <li><span class="l">d)</span>Bestäm på samma sätt ekvationen för linjen genom (−4, −1) och (2, 8). Skriv ut x och y för punkten du använder innan du sätter in dem.</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ul>
+      <li>Titta på raden <i>5 = −2 · 3 + m</i>. Vilken punkt kommer 5:an från? Vilken punkt kommer 3:an från?</li>
+      <li>x och y måste komma från <b>samma punkt</b>. Skriv till exempel: <i>Punkt (−2, 5): x = −2, y = 5</i> – och använd sedan bara de två talen.</li>
+      <li>Kontroll: en rätt ekvation ska stämma för <b>båda</b> punkterna.</li>
+    </ul>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span><span class="ans">Ja.</span> k = (−5 − 5)/(3 − (−2)) = −10/5 = −2 är rätt.</div>
+    <div class="sol-part"><span class="l">b)</span>Han har tagit <b>y = 5 från punkten (−2, 5)</b> men <b>x = 3 från punkten (3, −5)</b>. Det är två olika punkter, och då blir m fel.<br>
+      Kontroll av hans svar y = −2x + 11:<br>
+      Punkten (−2, 5): y = −2 · (−2) + 11 = 4 + 11 = 15 ≠ 5 ✗<br>
+      Punkten (3, −5): y = −2 · 3 + 11 = −6 + 11 = 5 ≠ −5 ✗<br>
+      Svaret stämmer inte för någon av punkterna – alltså är något fel.</div>
+    <div class="sol-part"><span class="l">c)</span>Använd punkten (−2, 5), dvs. <b>x = −2 och y = 5</b>:<br>
+      5 = −2 · (−2) + m &nbsp;⇒&nbsp; 5 = 4 + m &nbsp;⇒&nbsp; m = 1<br>
+      Ekvationen är <span class="ans">y = −2x + 1</span>.<br>
+      <span class="note">Kontroll med den andra punkten (3, −5): −2 · 3 + 1 = −6 + 1 = −5 ✓</span></div>
+    <div class="sol-part"><span class="l">d)</span>k = (8 − (−1))/(2 − (−4)) = 9/6 = 1,5<br>
+      Punkt (−4, −1): <b>x = −4, y = −1</b><br>
+      −1 = 1,5 · (−4) + m &nbsp;⇒&nbsp; −1 = −6 + m &nbsp;⇒&nbsp; m = 5<br>
+      Ekvationen är <span class="ans">y = 1,5x + 5</span>.<br>
+      <span class="note">Kontroll med (2, 8): 1,5 · 2 + 5 = 3 + 5 = 8 ✓</span></div>
+  </div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 12</h2><span class="topic">Många minustecken – räkna och kontrollera</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>I ett fotbollsspel på datorn beskrivs bollens väg över planen av räta linjer. Punkterna ligger på vänstra planhalvan, där x är negativt, så det blir många minustecken. Avsluta varje deluppgift med att <b>kontrollera</b> svaret genom att sätta in en punkt.</p>
+    <ul class="parts">
+      <li><span class="l">a)</span>Bestäm ekvationen för linjen genom (−3, −7) och (−1, −1).</li>
+      <li><span class="l">b)</span>Bestäm ekvationen för linjen som har k = −4 och går genom (−2, 3).</li>
+      <li><span class="l">c)</span>Bestäm ekvationen för linjen genom (−5, 2) och (−1, −6).</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ul>
+      <li>Sätt alltid negativa tal inom parentes när du sätter in dem: −1 − (−7) och 3 · (−1).</li>
+      <li>Minus minus blir plus: −1 − (−7) = −1 + 7 = 6.</li>
+      <li>Minus gånger minus blir plus: −4 · (−2) = +8.</li>
+      <li>Kontroll: sätt in en punkt i ditt svar. Får du rätt y-värde?</li>
+    </ul>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span>k = (−1 − (−7))/(−1 − (−3)) = (−1 + 7)/(−1 + 3) = 6/2 = 3<br>
+      Punkt (−1, −1): x = −1, y = −1<br>
+      −1 = 3 · (−1) + m &nbsp;⇒&nbsp; −1 = −3 + m &nbsp;⇒&nbsp; m = 2<br>
+      Ekvationen är <span class="ans">y = 3x + 2</span>.<br>
+      <span class="note">Kontroll med (−3, −7): 3 · (−3) + 2 = −9 + 2 = −7 ✓</span></div>
+    <div class="sol-part"><span class="l">b)</span>Punkt (−2, 3): x = −2, y = 3<br>
+      3 = −4 · (−2) + m &nbsp;⇒&nbsp; 3 = 8 + m &nbsp;⇒&nbsp; m = −5<br>
+      Ekvationen är <span class="ans">y = −4x − 5</span>.<br>
+      <span class="note">Kontroll: −4 · (−2) − 5 = 8 − 5 = 3 ✓</span></div>
+    <div class="sol-part"><span class="l">c)</span>k = (−6 − 2)/(−1 − (−5)) = −8/(−1 + 5) = −8/4 = −2<br>
+      Punkt (−5, 2): x = −5, y = 2<br>
+      2 = −2 · (−5) + m &nbsp;⇒&nbsp; 2 = 10 + m &nbsp;⇒&nbsp; m = −8<br>
+      Ekvationen är <span class="ans">y = −2x − 8</span>.<br>
+      <span class="note">Kontroll med (−1, −6): −2 · (−1) − 8 = 2 − 8 = −6 ✓</span></div>
+    <p class="note">Vanliga fel: att skriva −1 − 7 i stället för −1 − (−7), och att få −4 · (−2) till −8 i stället för +8.</p>
+  </div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="task">
+  <div class="task-head"><h2>Uppgift 13</h2><span class="topic">Olikheter – när ska tecknet vändas?</span></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="uppgift" aria-selected="true">Uppgift</button>
+    <button data-tab="tips">Tips</button>
+    <button data-tab="losning">Lösning</button>
+  </div>
+  <div class="panel uppgift">
+    <p>Lös olikheterna. Skriv i varje steg om du multiplicerar eller dividerar med ett <b>negativt</b> tal – och vänd då tecknet.</p>
+    <ul class="parts">
+      <li><span class="l">a)</span>5 − 3x &gt; 17</li>
+      <li><span class="l">b)</span>4 − 2x ≥ x − 11</li>
+      <li><span class="l">c)</span>−x/2 ≤ 4</li>
+      <li><span class="l">d)</span>En kompis löser −2x &lt; 8 och får svaret x &lt; −4. Testa med x = 0. Har kompisen rätt? Vad är rätt svar?</li>
+      <li><span class="l">e)</span>En klubb har 30 miljoner kr kvar i budgeten och betalar 4 miljoner kr per vecka i löner. Efter <i>x</i> veckor finns 30 − 4x miljoner kr kvar. Ställ upp och lös en olikhet som visar hur många veckor det finns <b>minst 6 miljoner kr</b> kvar.</li>
+    </ul>
+  </div>
+  <div class="panel tips" hidden>
+    <ul>
+      <li>Plus och minus på båda sidor: tecknet ändras <b>inte</b>.</li>
+      <li>Gånger eller delat med ett <b>positivt</b> tal: tecknet ändras <b>inte</b>.</li>
+      <li>Gånger eller delat med ett <b>negativt</b> tal: <b>vänd tecknet</b> (&gt; blir &lt;, ≥ blir ≤).</li>
+      <li>Testa alltid svaret med ett enkelt tal, till exempel x = 0. Stämmer olikheten för det talet? Ska talet vara med i lösningen?</li>
+      <li>I e): "minst 6" betyder ≥ 6.</li>
+    </ul>
+  </div>
+  <div class="panel losning" hidden>
+    <div class="sol-part"><span class="l">a)</span>5 − 3x &gt; 17 &nbsp;⇒&nbsp; −3x &gt; 12 &nbsp;(dra bort 5)<br>
+      Dela med −3 – <b>negativt, vänd tecknet</b>: &nbsp;<span class="ans">x &lt; −4</span><br>
+      <span class="note">Kontroll med x = −5: 5 − 3 · (−5) = 5 + 15 = 20 &gt; 17 ✓</span></div>
+    <div class="sol-part"><span class="l">b)</span>4 − 2x ≥ x − 11 &nbsp;⇒&nbsp; 4 − 3x ≥ −11 &nbsp;(dra bort x)&nbsp; ⇒&nbsp; −3x ≥ −15 &nbsp;(dra bort 4)<br>
+      Dela med −3 – <b>vänd tecknet</b>: &nbsp;<span class="ans">x ≤ 5</span><br>
+      <span class="note">Kontroll med x = 0: 4 ≥ −11 ✓ (0 ≤ 5, alltså ska det stämma)</span></div>
+    <div class="sol-part"><span class="l">c)</span>Multiplicera med −2 – <b>vänd tecknet</b>: &nbsp;<span class="ans">x ≥ −8</span><br>
+      <span class="note">Kontroll med x = 0: −0/2 = 0 ≤ 4 ✓. Med x = −10: 10/2 = 5 ≤ 4 ✗ (−10 är inte med) ✓</span></div>
+    <div class="sol-part"><span class="l">d)</span>Test med x = 0: −2 · 0 = 0 &lt; 8 ✓ – alltså ska 0 vara med i lösningen. Men 0 &lt; −4 är falskt, så <b>kompisen har fel</b>.<br>
+      Kompisen glömde att vända tecknet. Rätt: dela med −2 och vänd: <span class="ans">x &gt; −4</span>.</div>
+    <div class="sol-part"><span class="l">e)</span>30 − 4x ≥ 6 &nbsp;⇒&nbsp; −4x ≥ −24 &nbsp;⇒&nbsp; (dela med −4, vänd) &nbsp;x ≤ 6<br>
+      Det finns minst 6 miljoner kr kvar under de <span class="ans">första 6 veckorna</span> (x ≤ 6).<br>
+      <span class="note">Rimligt? Efter 6 veckor: 30 − 24 = 6 miljoner. Efter 7 veckor: 30 − 28 = 2 miljoner, alltså mindre än 6 ✓</span></div>
+  </div>
+</section>
+
 <section class="check">
   <h2>Vad behöver jag träna mer på?</h2>
   <p class="note">Jämför med lösningarna och bocka för de områden du vill öva mer på.</p>
@@ -496,6 +641,8 @@
   <label><input type="checkbox"> Intervall, tallinje och olikhetstecken (uppgift 6–7)</label>
   <label><input type="checkbox"> Lösa olikheter (uppgift 8–9)</label>
   <label><input type="checkbox"> Linjära funktioner – tolka k och m (uppgift 10)</label>
+  <label><input type="checkbox"> Noggrannhet: x och y från samma punkt, minustecken (uppgift 11–12)</label>
+  <label><input type="checkbox"> Vända olikhetstecknet vid negativa tal (uppgift 13)</label>
 </section>
 </main>
 
